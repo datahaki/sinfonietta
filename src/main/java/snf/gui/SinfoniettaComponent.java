@@ -81,7 +81,7 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
   public SinfoniettaComponent() {
     // setBackground(GlobalPtr.GLOBAL.panelBackground);
     setOpaque(true); // for all look and feels
-    new LazyMouse(this).addListenersTo(this);
+    new LazyMouse(this).attachTo(this);
   }
 
   Tensor matrix = null;

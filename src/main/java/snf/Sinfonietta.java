@@ -67,7 +67,7 @@ public class Sinfonietta implements LazyMouseListener {
     WindowClosed.runs(jFrame, () -> LocalStatic.resourceLocator().trySave(sinfoniettaParam));
     jFrame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
     sinfoniettaComponent.set(pieceSession);
-    new LazyMouse(this).addListenersTo(sinfoniettaComponent);
+    new LazyMouse(this).attachTo(sinfoniettaComponent);
     jContentPane.add(sinfoniettaPiece.jScrollPane(), BorderLayout.NORTH);
     jContentPane.add(sinfoniettaSide, BorderLayout.WEST);
     jContentPane.add(sinfoniettaComponent, BorderLayout.CENTER);
