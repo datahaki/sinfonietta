@@ -17,7 +17,6 @@ import javax.swing.WindowConstants;
 import ch.alpine.bridge.awt.AwtUtil;
 import ch.alpine.bridge.awt.LazyMouse;
 import ch.alpine.bridge.awt.LazyMouseListener;
-import ch.alpine.bridge.awt.WindowBounds;
 import ch.alpine.bridge.awt.WindowClosed;
 import ch.alpine.bridge.ref.FieldsEditorParam;
 import ch.alpine.bridge.ref.util.DialogFieldsEditor;
@@ -98,7 +97,6 @@ public class Sinfonietta implements LazyMouseListener {
     jFrame.setContentPane(jContentPane);
     setShowList(false);
     jFrame.setUndecorated(GlobalPtr.GLOBAL.undecorated);
-    WindowBounds.persistent(jFrame, LocalStatic.resourceLocator().properties(getClass()));
     jFrame.setSize(new Dimension(WIDTH, HEIGHT));
     jFrame.setVisible(true);
   }
