@@ -14,7 +14,7 @@ import javax.swing.JPanel;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
 
-import ch.alpine.bridge.awt.AwtUtil;
+import ch.alpine.bridge.awt.CtrlW;
 import ch.alpine.bridge.awt.LazyMouse;
 import ch.alpine.bridge.awt.LazyMouseListener;
 import ch.alpine.bridge.awt.WindowClosed;
@@ -59,7 +59,7 @@ public class Sinfonietta implements LazyMouseListener {
   private final SinfoniettaSide sinfoniettaSide = new SinfoniettaSide();
 
   public Sinfonietta() {
-    AwtUtil.ctrlW(jFrame);
+    CtrlW.closes(jFrame);
     WindowClosed.runs(jFrame, timer::cancel);
     WindowClosed.runs(jFrame, this::stopPlay);
     WindowClosed.runs(jFrame, TpfLocal.INSTANCE::shutdownMidiPut);
