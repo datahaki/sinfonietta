@@ -32,7 +32,6 @@ import snf.par.PlayalongParam;
 import snf.par.PlayerParam;
 import snf.par.SynthParam;
 import snf.stc.TpfLocal;
-import sys.mat.IntegerMath;
 
 public abstract class Playalong {
   public final TimerTask timerTask;
@@ -83,7 +82,7 @@ public abstract class Playalong {
     {
       NavigableMap<Integer, DrumKit> navigableMap = new TreeMap<>();
       final int metronomeHint = score.getMeter().getMetronomeHint();
-      final int delta = IntegerMath.divideExact(score.measure(), metronomeHint);
+      final int delta = Math.divideExact(score.measure(), metronomeHint);
       if (playalongParam.metroType.equals(MetroType.SELECTED)) {
         {
           for (int ticks = 0; ticks < score.measure(); ticks += delta)
