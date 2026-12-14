@@ -41,6 +41,7 @@ import ch.alpine.tensor.img.ImageResize;
 import ch.alpine.tensor.mat.re.LinearSolve;
 import ch.alpine.tensor.qty.Timing;
 import ch.alpine.tensor.sca.Round;
+import snf.Sinfonietta;
 import snf.api.PieceContainer;
 import snf.api.PieceSession;
 import snf.par.MetroType;
@@ -49,7 +50,6 @@ import snf.par.PlayerParam;
 import snf.par.SynthParam;
 import snf.par.TempoParam;
 import snf.par.TurnParam;
-import snf.stc.GlobalPtr;
 import snf.stc.TpfLocal;
 import sys.gui.Shape2DCollection;
 import sys.gui.Shape2DObject;
@@ -166,7 +166,7 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
             List<PlayerParam> playerParams = playalongParam.playerParams;
             int piy = pagesParam.piy;
             for (int index = 0; index < playerParams.size(); ++index) {
-              if (GlobalPtr.GLOBAL.debugPrint) {
+              if (Sinfonietta.GLOBAL.debugPrint) {
                 _g.setColor(Color.DARK_GRAY);
                 _g.drawLine(20, piy, 400, piy);
               }
@@ -193,7 +193,7 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
           }
           graphics.setClip(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
           Color color_lo = new Color(255, 255, 255, 0);
-          Color color_hi = GlobalPtr.GLOBAL.pageShadow;
+          Color color_hi = Sinfonietta.GLOBAL.pageShadow;
           Paint paint = new LinearGradientPaint(rectangle.x + x - ext, 0, rectangle.x + x + ext, 0, new float[] { 0f, 0.5f, 1f },
               new Color[] { color_lo, color_hi, color_lo });
           ((Graphics2D) graphics).setPaint(paint);
@@ -205,13 +205,13 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
         }
       }
     }
-    if (GlobalPtr.GLOBAL.debugPrint) {
+    if (Sinfonietta.GLOBAL.debugPrint) {
       graphics.setColor(Color.RED);
       Rectangle r1 = new Rectangle(0, 0, 50, 50);
       g2d.draw(r1);
       shape2dCollection.add(new Shape2DObject(r1, new SO_Pages()));
     }
-    if (GlobalPtr.GLOBAL.debugPrint && false) {
+    if (Sinfonietta.GLOBAL.debugPrint && false) {
       RenderQuality.setQuality(g2d);
       graphics.setColor(Color.DARK_GRAY);
       graphics.setFont(new Font(Font.DIALOG, Font.PLAIN, 12));
@@ -225,7 +225,7 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
 
   private void suggestArea(Graphics2D _g, Rectangle r1, Object object) {
     if (bckgnd) {
-      _g.setColor(GlobalPtr.GLOBAL.labelBackground);
+      _g.setColor(Sinfonietta.GLOBAL.labelBackground);
       _g.fill(r1);
       shape2dCollection.add(new Shape2DObject(r1, object));
     }

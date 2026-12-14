@@ -26,11 +26,11 @@ import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Accumulate;
 import ch.alpine.tensor.alg.Join;
 import ch.alpine.tensor.io.Primitives;
+import snf.Sinfonietta;
 import snf.par.MetroType;
 import snf.par.PlayalongParam;
 import snf.par.PlayerParam;
 import snf.par.SynthParam;
-import snf.stc.GlobalPtr;
 import snf.stc.TpfLocal;
 import sys.mat.IntegerMath;
 
@@ -117,7 +117,7 @@ public abstract class Playalong {
           navigableMap2.put(ticks, entry.getValue());
       }
       midiSequence.setMetronome(navigableMap2);
-      midiSequence.metronome_vel = GlobalPtr.GLOBAL.metronomeVelocity;
+      midiSequence.metronome_vel = Sinfonietta.GLOBAL.metronomeVelocity;
     }
     TpfLocal.INSTANCE.getMidiPut().startSequence(midiSequence.getSequence());
     timerTask = new TimerTask() {

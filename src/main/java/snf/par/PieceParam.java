@@ -8,7 +8,7 @@ import ch.alpine.tensor.ext.Integers;
 import snf.stc.PagesCollection;
 
 @ReflectionMarker
-public class SinfoniettaParam {
+public class PieceParam {
   public String piece = "Bach_ViolinKeyboardSonatas.bwv1018_3";
 
   public void incr(int delta) {

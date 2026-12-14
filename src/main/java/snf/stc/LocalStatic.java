@@ -16,14 +16,6 @@ public enum LocalStatic {
   private final Path userdocs = HomeDirectory.Database.resolve(Sinfonietta.class.getSimpleName());
   public final ResourceLocator resourceLocator = new ResourceLocator(userdocs.resolve("properties"));
 
-  private LocalStatic() {
-    try {
-      Files.createDirectories(userdocs);
-    } catch (IOException e) {
-      e.printStackTrace();
-    }
-  }
-
   public static Path getBranch(String string) {
     Path path = INSTANCE.userdocs.resolve(string);
     try {

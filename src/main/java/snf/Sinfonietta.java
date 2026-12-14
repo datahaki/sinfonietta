@@ -3,7 +3,6 @@ package snf;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.event.MouseEvent;
 import java.util.Objects;
 import java.util.Optional;
@@ -11,18 +10,16 @@ import java.util.Timer;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.UIManager;
+import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 
 import ch.alpine.bridge.awt.CtrlW;
 import ch.alpine.bridge.awt.LazyMouse;
 import ch.alpine.bridge.awt.LazyMouseListener;
 import ch.alpine.bridge.awt.WindowClosed;
-import ch.alpine.bridge.ref.FieldsEditorParam;
+import ch.alpine.bridge.io.ProcessLeaseGuard;
+import ch.alpine.bridge.io.ProcessLeaseGuard.Lease;
 import ch.alpine.bridge.ref.util.DialogFieldsEditor;
-import ch.alpine.bridge.ref.util.ObjectProperties;
-import ch.alpine.bridge.swing.CheckBoxIcon;
-import ch.alpine.bridge.swing.UIManagerInt;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
 import ch.alpine.tensor.sca.Floor;
@@ -31,8 +28,8 @@ import snf.api.Playalong;
 import snf.gui.SinfoniettaComponent;
 import snf.gui.SinfoniettaPiece;
 import snf.gui.SinfoniettaSide;
-import snf.par.SinfoniettaParam;
-import snf.stc.GlobalPtr;
+import snf.par.PieceParam;
+import snf.stc.ConfigParam;
 import snf.stc.LocalStatic;
 import snf.stc.TpfLocal;
 
@@ -41,17 +38,18 @@ public class Sinfonietta implements LazyMouseListener {
   private static final int WIDTH = 1920;
   private static final int HEIGHT = 1080 - MARGIN_TOP;
   // ---
+  public static final ConfigParam GLOBAL = LocalStatic.resourceLocator().tryLoad(new ConfigParam());
+  private final PieceParam pieceParam = LocalStatic.resourceLocator().tryLoad(new PieceParam());
   private final JFrame jFrame = new JFrame();
-  private final SinfoniettaParam sinfoniettaParam = LocalStatic.resourceLocator().tryLoad(new SinfoniettaParam());
-  private PieceSession pieceSession = PieceSession.create(sinfoniettaParam.piece);
+  private PieceSession pieceSession = PieceSession.create(pieceParam.piece);
   private final JPanel jContentPane = new JPanel(new BorderLayout());
   private final SinfoniettaComponent sinfoniettaComponent = new SinfoniettaComponent();
   private final Timer timer = new Timer();
   boolean showList = false;
-  private final SinfoniettaPiece sinfoniettaPiece = new SinfoniettaPiece(sinfoniettaParam) {
+  private final SinfoniettaPiece sinfoniettaPiece = new SinfoniettaPiece(pieceParam) {
     @Override
     public void setPagesContainer(String string) {
-      sinfoniettaParam.piece = string;
+      pieceParam.piece = string;
       pieceSession = PieceSession.create(string);
       sinfoniettaComponent.set(pieceSession);
     }
@@ -59,11 +57,6 @@ public class Sinfonietta implements LazyMouseListener {
   private final SinfoniettaSide sinfoniettaSide = new SinfoniettaSide();
 
   public Sinfonietta() {
-    CtrlW.closes(jFrame);
-    WindowClosed.runs(jFrame, timer::cancel);
-    WindowClosed.runs(jFrame, this::stopPlay);
-    WindowClosed.runs(jFrame, TpfLocal.INSTANCE::shutdownMidiPut);
-    WindowClosed.runs(jFrame, () -> LocalStatic.resourceLocator().trySave(sinfoniettaParam));
     jFrame.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
     sinfoniettaComponent.set(pieceSession);
     new LazyMouse(this).attachTo(sinfoniettaComponent);
@@ -74,13 +67,13 @@ public class Sinfonietta implements LazyMouseListener {
       sinfoniettaSide.jButtonMenu.addActionListener(_ -> setShowList(!showList));
       sinfoniettaSide.jButtonNavL.addActionListener(_ -> {
         stopPlay();
-        sinfoniettaParam.incr(-1);
-        sinfoniettaPiece.setPagesContainer(sinfoniettaParam.piece);
+        pieceParam.incr(-1);
+        sinfoniettaPiece.setPagesContainer(pieceParam.piece);
       });
       sinfoniettaSide.jButtonNavH.addActionListener(_ -> {
         stopPlay();
-        sinfoniettaParam.incr(+1);
-        sinfoniettaPiece.setPagesContainer(sinfoniettaParam.piece);
+        pieceParam.incr(+1);
+        sinfoniettaPiece.setPagesContainer(pieceParam.piece);
       });
       // sinfoniettaSide.jButtonConf.addActionListener(actionEvent -> configDialog());
       sinfoniettaSide.jButtonPlay.addActionListener(_ -> togglePlay());
@@ -96,9 +89,7 @@ public class Sinfonietta implements LazyMouseListener {
     }
     jFrame.setContentPane(jContentPane);
     setShowList(false);
-    jFrame.setUndecorated(GlobalPtr.GLOBAL.undecorated);
     jFrame.setSize(new Dimension(WIDTH, HEIGHT));
-    jFrame.setVisible(true);
   }
 
   private void setShowList(boolean show) {
@@ -163,33 +154,34 @@ public class Sinfonietta implements LazyMouseListener {
     }
   }
 
+  private void shutdown() {
+    timer.cancel();
+    stopPlay();
+    TpfLocal.INSTANCE.shutdownMidiPut();
+    LocalStatic.resourceLocator().trySave(pieceParam);
+  }
+
   static void main() {
-    ObjectProperties.LOAD_FAIL.set(true);
-    ObjectProperties.SAVE_FAIL.set(true);
-    UIManager.put(UIManagerInt.ScrollBar_width.key(), FieldsEditorParam.GLOBAL.componentMinSize);
-    GlobalPtr.GLOBAL.lookAndFeels.updateComponentTreeUI();
-    FieldsEditorParam.GLOBAL.textFieldFont = new Font(Font.DIALOG, Font.PLAIN, 28);
-    FieldsEditorParam.GLOBAL.textFieldFont_override = true;
-    FieldsEditorParam.GLOBAL.componentMinSize_override = true;
-    FieldsEditorParam.GLOBAL.componentMinSize = 50;
-    FieldsEditorParam.GLOBAL.checkBoxParam.override = false;
-    FieldsEditorParam.GLOBAL.checkBoxParam.icon = CheckBoxIcon.METRO;
-    FieldsEditorParam.GLOBAL.checkBoxParam.size = 36;
-    // MidiPut midiPut = TpfLocal.INSTANCE.getMidiPut();
-    LocalStatic.resourceLocator().tryLoad(GlobalPtr.GLOBAL);
-    Optional<GlobalPtr> optional = DialogFieldsEditor.block(null, GlobalPtr.GLOBAL, "Configuration");
-    IO.println(optional);
-    IO.println("LISTING 1 =========");
-    ObjectProperties.list(GlobalPtr.GLOBAL).forEach(IO::println);
-    // optional.ifPresent(LocalStatic.resourceLocator()::trySave);
-    // LocalStatic.resourceLocator().trySave(GlobalPtr.GLOBAL);
-    GlobalPtr.GLOBAL.midiPutSelection.name = "eX [hw:1,0,0]";
-    IO.println("LISTING 2 =========");
-    ObjectProperties.list(GlobalPtr.GLOBAL).forEach(IO::println);
-    if (optional.isPresent()) //
-    {
-      GlobalPtr.GLOBAL.lookAndFeels.updateComponentTreeUI();
-      new Sinfonietta();
+    ProcessLeaseGuard processLeaseGuard = new ProcessLeaseGuard(Sinfonietta.class.getName());
+    Optional<Lease> optional = processLeaseGuard.tryAcquire();
+    if (optional.isPresent()) {
+      Lease lease = optional.orElseThrow();
+      StaticHelper.setup();
+      GLOBAL.lookAndFeels.updateComponentTreeUI();
+      Optional<ConfigParam> config = DialogFieldsEditor.block(null, GLOBAL, "Configuration");
+      if (config.isPresent()) {
+        LocalStatic.resourceLocator().trySave(GLOBAL);
+        GLOBAL.lookAndFeels.updateComponentTreeUI();
+        Sinfonietta sinfonietta = new Sinfonietta();
+        JFrame jFrame = sinfonietta.jFrame;
+        jFrame.setUndecorated(GLOBAL.undecorated);
+        WindowClosed.runs(jFrame, sinfonietta::shutdown);
+        WindowClosed.runs(jFrame, lease::close);
+        SwingUtilities.invokeLater(() -> {
+          CtrlW.closes(jFrame);
+          jFrame.setVisible(true);
+        });
+      }
     }
   }
 }

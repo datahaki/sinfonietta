@@ -8,7 +8,7 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
 import ch.alpine.bridge.ref.FieldsEditorParam;
-import snf.par.SinfoniettaParam;
+import snf.par.PieceParam;
 import snf.stc.LocalStatic;
 import snf.stc.PagesCollection;
 
@@ -16,7 +16,7 @@ public abstract class SinfoniettaPiece {
   private final JScrollPane jScrollPane;
   private String previous_piece = "";
 
-  public SinfoniettaPiece(SinfoniettaParam sinfoniettaParam) {
+  public SinfoniettaPiece(PieceParam sinfoniettaParam) {
     String[] strings = PagesCollection.pieces().toArray(String[]::new);
     JList<String> jList = new JList<>(strings);
     FieldsEditorParam.GLOBAL.setFont(jList);

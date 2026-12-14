@@ -10,7 +10,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 
-import snf.stc.GlobalPtr;
+import snf.Sinfonietta;
 
 public class SinfoniettaSide extends JPanel {
   private static final Font FONT = new Font(Font.DIALOG, Font.PLAIN, 40);
@@ -31,13 +31,13 @@ public class SinfoniettaSide extends JPanel {
         jButtonPlay, //
         jButtonPrev, //
         jButtonNext));
-    if (GlobalPtr.GLOBAL.undecorated)
+    if (Sinfonietta.GLOBAL.undecorated)
       list.add(jButtonExit);
     return list;
   }
 
   public SinfoniettaSide() {
-    super(new GridLayout(GlobalPtr.GLOBAL.undecorated ? 7 : 6, 1));
+    super(new GridLayout(Sinfonietta.GLOBAL.undecorated ? 7 : 6, 1));
     allButtons().forEach(jComponent -> jComponent.setFont(FONT));
     allButtons().forEach(this::add);
   }

@@ -13,6 +13,7 @@ import ch.alpine.midkit.put.DirectMidiPut;
 import ch.alpine.midkit.put.EmptyMidiPut;
 import ch.alpine.midkit.put.MidiPut;
 import ch.alpine.midkit.put.MidiPutPredicate;
+import snf.Sinfonietta;
 
 public enum TpfLocal {
   INSTANCE;
@@ -20,7 +21,7 @@ public enum TpfLocal {
   private MidiPut midiPut;
 
   private TpfLocal() {
-    Predicate<Info> predicate = GlobalPtr.GLOBAL.midiPutSelection.getPredicate();
+    Predicate<Info> predicate = Sinfonietta.GLOBAL.midiPutSelection.getPredicate();
     Optional<Info> optional = MidiDevices.getList(MidiPutPredicate.INSTANCE, 100).stream().filter(predicate).findFirst();
     if (optional.isPresent())
       try {
