@@ -16,7 +16,7 @@ public abstract class SinfoniettaPiece {
   private final JScrollPane jScrollPane;
   private String previous_piece = "";
 
-  public SinfoniettaPiece(PieceParam sinfoniettaParam) {
+  public SinfoniettaPiece(PieceParam pieceParam) {
     String[] strings = PagesCollection.pieces().toArray(String[]::new);
     JList<String> jList = new JList<>(strings);
     FieldsEditorParam.GLOBAL.setFont(jList);
@@ -26,11 +26,11 @@ public abstract class SinfoniettaPiece {
       public void valueChanged(ListSelectionEvent e) {
         int index = jList.getSelectedIndex();
         if (0 <= index) {
-          sinfoniettaParam.piece = strings[index];
-          LocalStatic.resourceLocator().trySave(sinfoniettaParam);
-          if (!sinfoniettaParam.piece.equals(previous_piece)) {
-            previous_piece = sinfoniettaParam.piece;
-            setPagesContainer(sinfoniettaParam.piece);
+          pieceParam.piece = strings[index];
+          LocalStatic.resourceLocator().trySave(pieceParam);
+          if (!pieceParam.piece.equals(previous_piece)) {
+            previous_piece = pieceParam.piece;
+            setPagesContainer(pieceParam.piece);
           }
         }
       }

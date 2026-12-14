@@ -2,18 +2,16 @@
 package snf.api;
 
 import java.awt.Dimension;
-import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import javax.imageio.ImageIO;
 
-import ch.alpine.bridge.awt.ScalableImage;
 import ch.alpine.bridge.io.ResourceLocator;
 import ch.alpine.sonata.enc.ScoreIO;
 import ch.alpine.sonata.enc.ly.PagesParam;
@@ -27,6 +25,8 @@ import snf.stc.PagesCollection;
 public class PieceContainer {
   private static final Cache<String, PieceContainer> CACHE = Cache.of(PieceContainer::new, 4);
 
+  /** @param tag
+   * @return */
   public static PieceContainer get(String tag) {
     return CACHE.apply(tag);
   }
@@ -34,7 +34,7 @@ public class PieceContainer {
   // ---
   private final String tag;
   private final ResourceLocator resourceLocator;
-  private final List<ScalableImage> images = new ArrayList<>();
+  private final List<BufferedImage> images = new ArrayList<>();
   private final Dimension dimension = new Dimension(1920, 1048);
   private final PagesParam pagesParam;
   private final PlayalongParam playalongParam;
@@ -46,25 +46,29 @@ public class PieceContainer {
     playalongParam = resourceLocator.tryLoad(new PlayalongParam(score.getStaffPartition().length()));
     pagesParam = resourceLocator.tryLoad(new PagesParam());
     int count = 1;
-    BufferedImage canvas = new BufferedImage(1000, 1000, BufferedImage.TYPE_INT_ARGB);
-    Graphics2D graphics = canvas.createGraphics();
     while (true) {
-      Path file = resourceLocator.resolve("score-page" + count + ".png");
-      if (Files.isRegularFile(file)) {
-        try (InputStream is = Files.newInputStream(file)) {
-          BufferedImage bufferedImage = ImageIO.read(is);
-          dimension.width = bufferedImage.getWidth();
-          dimension.height = bufferedImage.getHeight();
-          graphics.drawImage(bufferedImage, 0, 0, null);
-          images.add(new ScalableImage(bufferedImage));
-        } catch (IOException exception) {
-          exception.printStackTrace();
-        }
+      Optional<BufferedImage> optional = readAsImage(count);
+      if (optional.isPresent()) {
+        BufferedImage bufferedImage = optional.orElseThrow();
+        dimension.width = bufferedImage.getWidth();
+        dimension.height = bufferedImage.getHeight();
+        images.add(bufferedImage);
         ++count;
       } else
         break;
     }
-    graphics.dispose();
+  }
+
+  public Optional<BufferedImage> readAsImage(int count) {
+    Path file = resourceLocator.resolve("score-page" + count + ".png");
+    if (Files.isRegularFile(file)) {
+      try (InputStream inputStream = Files.newInputStream(file)) {
+        return Optional.of(ImageIO.read(inputStream));
+      } catch (Exception exception) {
+        exception.printStackTrace();
+      }
+    }
+    return Optional.empty();
   }
 
   public Dimension getDimension() {
@@ -83,7 +87,7 @@ public class PieceContainer {
     return playalongParam;
   }
 
-  public ScalableImage getImage(int index) {
+  public BufferedImage getImage(int index) {
     return images.get(index);
   }
 

@@ -1,9 +1,9 @@
 // code by jph
 package snf.api;
 
+import java.awt.image.BufferedImage;
 import java.util.Optional;
 
-import ch.alpine.bridge.awt.ScalableImage;
 import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Scalar;
 import snf.par.TurnParam;
@@ -30,7 +30,7 @@ public class PieceSession {
     return page;
   }
 
-  public ScalableImage getImage() {
+  public BufferedImage getImage() {
     return pieceContainer.getImage(page);
   }
 
@@ -42,7 +42,7 @@ public class PieceSession {
     return setPage(page + 1, RealScalar.ZERO);
   }
 
-  public Optional<ScalableImage> getImageNext() {
+  public Optional<BufferedImage> getImageNext() {
     return Optional.ofNullable(page + 1 < pieceContainer.pageCount() //
         ? pieceContainer.getImage(page + 1)
         : null);

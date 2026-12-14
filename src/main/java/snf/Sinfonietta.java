@@ -19,6 +19,7 @@ import ch.alpine.bridge.awt.LazyMouseListener;
 import ch.alpine.bridge.awt.WindowClosed;
 import ch.alpine.bridge.io.ProcessLeaseGuard;
 import ch.alpine.bridge.io.ProcessLeaseGuard.Lease;
+import ch.alpine.bridge.math.SI;
 import ch.alpine.bridge.ref.util.DialogFieldsEditor;
 import ch.alpine.tensor.Scalar;
 import ch.alpine.tensor.Scalars;
@@ -125,7 +126,8 @@ public class Sinfonietta implements LazyMouseListener {
             playalong = null;
           }
         };
-        timer.schedule(playalong.timerTask, 0, 400);
+        long period = SI.MILLISECONDS.longValue(GLOBAL.repaint_period);
+        timer.schedule(playalong.timerTask, 0, period);
       } catch (Exception exception) {
         exception.printStackTrace();
       }

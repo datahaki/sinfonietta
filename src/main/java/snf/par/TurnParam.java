@@ -12,7 +12,8 @@ public class TurnParam {
   @FieldClip(min = "0.01", max = "0.1")
   @FieldSlider
   public Scalar ex = RealScalar.of(0.02);
+  /** this field is assigned by the software */
   @FieldClip(min = "0", max = "1")
   @FieldSlider
-  public Scalar ratio = RealScalar.ZERO;
+  public transient Scalar ratio = RealScalar.ZERO;
 }

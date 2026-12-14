@@ -11,8 +11,10 @@ import java.awt.LinearGradientPaint;
 import java.awt.Paint;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Point2D;
+import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
@@ -24,9 +26,9 @@ import javax.swing.JPanel;
 import ch.alpine.bridge.awt.LazyMouse;
 import ch.alpine.bridge.awt.LazyMouseListener;
 import ch.alpine.bridge.awt.RenderQuality;
-import ch.alpine.bridge.awt.ScalableImage;
 import ch.alpine.bridge.fig.CbbFit;
 import ch.alpine.bridge.gfx.AffineTransforms;
+import ch.alpine.bridge.math.SI;
 import ch.alpine.bridge.ref.FieldsEditorParam;
 import ch.alpine.bridge.ref.util.DialogFieldsEditor;
 import ch.alpine.bridge.swing.SpinnerMenu;
@@ -37,7 +39,6 @@ import ch.alpine.tensor.RealScalar;
 import ch.alpine.tensor.Tensor;
 import ch.alpine.tensor.Tensors;
 import ch.alpine.tensor.alg.Array;
-import ch.alpine.tensor.img.ImageResize;
 import ch.alpine.tensor.mat.re.LinearSolve;
 import ch.alpine.tensor.qty.Timing;
 import ch.alpine.tensor.sca.Round;
@@ -79,7 +80,6 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
   private int repaint_count = 0;
 
   public SinfoniettaComponent() {
-    // setBackground(GlobalPtr.GLOBAL.panelBackground);
     setOpaque(true); // for all look and feels
     new LazyMouse(this).attachTo(this);
   }
@@ -87,11 +87,10 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
   Tensor matrix = null;
 
   @Override
-  protected synchronized void paintComponent(Graphics graphics) {
-    Graphics2D g2d = (Graphics2D) graphics;
+  protected synchronized void paintComponent(Graphics _gin) {
+    Graphics2D graphics = (Graphics2D) _gin;
     shape2dCollection.clear();
     Timing timing = Timing.started();
-    // System.out.println("paintComp "+System.currentTimeMillis());
     super.paintComponent(graphics);
     List<String> list = new LinkedList<>();
     // ---
@@ -103,9 +102,9 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
       final int h = dimImage.height;
       Tensor a = Tensors.vector(w, h);
       Tensor b = Tensors.vector(dimPanel.width, dimPanel.height);
-      Optional<Tensor> optional = CbbFit.inside(a, b);
-      if (optional.isPresent()) {
-        Tensor c = optional.orElseThrow();
+      Optional<Tensor> cbbFit = CbbFit.inside(a, b);
+      if (cbbFit.isPresent()) {
+        Tensor c = cbbFit.orElseThrow();
         int n_w = Round.intValueExact(c.Get(0));
         int n_h = Round.intValueExact(c.Get(1));
         Rectangle rectangle = new Rectangle( //
@@ -118,23 +117,22 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
         matrix.set(RealScalar.of(rectangle.x), 0, 2);
         matrix.set(RealScalar.of(rectangle.y), 1, 2);
         matrix.set(RealScalar.ONE, 2, 2);
-        // System.out.println(affLinY.approx(100));
-        // rectangle = new Rectangle(0, 0, w, h);
         // ---
-        Optional<ScalableImage> optional2 = pieceSession.getImageNext();
-        if (optional2.isPresent()) {
-          list.add(rectangle.width + " x " + rectangle.height);
-          graphics.drawImage(optional2.orElseThrow().getScaledInstance(ImageResize.DEGREE_3, rectangle.width, rectangle.height), rectangle.x, rectangle.y,
-              null);
+        Optional<BufferedImage> optional = pieceSession.getImageNext();
+        if (optional.isPresent()) {
+          graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, Sinfonietta.GLOBAL.imageResize.interpolationHint());
           TurnParam turnParam = pieceSession.turnParam();
-          int ext = (int) (rectangle.width * turnParam.ex.number().floatValue());
-          int x = (int) ((rectangle.width + 2 * ext) * turnParam.ratio.number().floatValue()) - ext;
-          int _x = Math.max(0, x);
-          graphics.setClip(rectangle.x + _x, rectangle.y, rectangle.width - _x, rectangle.height);
-          graphics.drawImage(pieceSession.getImage().getScaledInstance(ImageResize.DEGREE_3, rectangle.width, rectangle.height), rectangle.x, rectangle.y,
-              null);
+          final int ext = (int) (rectangle.width * turnParam.ex.number().floatValue());
+          final int _x = (int) (rectangle.width * turnParam.ratio.number().floatValue());
+          final boolean isNextPageVisible = 0 < _x;
+          if (isNextPageVisible) {
+            graphics.drawImage(optional.orElseThrow(), rectangle.x, rectangle.y, rectangle.width, rectangle.height, null);
+            graphics.setClip(rectangle.x + _x, rectangle.y, rectangle.width - _x, rectangle.height);
+          } else
+            list.add("skip next page render");
+          graphics.drawImage(pieceSession.getImage(), rectangle.x, rectangle.y, rectangle.width, rectangle.height, null);
           if (pieceSession.getPage() == 0) {
-            Graphics2D _g = (Graphics2D) g2d.create();
+            Graphics2D _g = (Graphics2D) graphics.create();
             _g.transform(AffineTransforms.of(matrix));
             PagesParam pagesParam = pagesContainer.pagesParam();
             _g.setFont(FieldsEditorParam.GLOBAL.textFieldFont);
@@ -191,32 +189,31 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
             }
             _g.dispose();
           }
-          graphics.setClip(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
-          Color color_lo = new Color(255, 255, 255, 0);
-          Color color_hi = Sinfonietta.GLOBAL.pageShadow;
-          Paint paint = new LinearGradientPaint(rectangle.x + x - ext, 0, rectangle.x + x + ext, 0, new float[] { 0f, 0.5f, 1f },
-              new Color[] { color_lo, color_hi, color_lo });
-          ((Graphics2D) graphics).setPaint(paint);
-          graphics.fillRect(rectangle.x + x - ext, rectangle.y, 2 * ext, rectangle.height);
-          graphics.setClip(null);
+          if (isNextPageVisible) {
+            Color color_lo = new Color(255, 255, 255, 0);
+            Color color_hi = Sinfonietta.GLOBAL.pageShadow;
+            Paint paint = new LinearGradientPaint(rectangle.x + _x, 0, rectangle.x + _x + ext, 0, //
+                new float[] { 0f, 1f }, new Color[] { color_hi, color_lo });
+            graphics.setPaint(paint);
+            graphics.fillRect(rectangle.x + _x, rectangle.y, ext, rectangle.height);
+          }
         } else {
-          graphics.drawImage(pieceSession.getImage().getScaledInstance(ImageResize.DEGREE_3, rectangle.width, rectangle.height), rectangle.x, rectangle.y,
-              null);
+          graphics.drawImage(pieceSession.getImage(), rectangle.x, rectangle.y, rectangle.width, rectangle.height, null);
         }
       }
     }
     if (Sinfonietta.GLOBAL.debugPrint) {
       graphics.setColor(Color.RED);
       Rectangle r1 = new Rectangle(0, 0, 50, 50);
-      g2d.draw(r1);
+      graphics.draw(r1);
       shape2dCollection.add(new Shape2DObject(r1, new SO_Pages()));
     }
-    if (Sinfonietta.GLOBAL.debugPrint && false) {
-      RenderQuality.setQuality(g2d);
+    if (Sinfonietta.GLOBAL.debugPrint) {
+      RenderQuality.setQuality(graphics);
       graphics.setColor(Color.DARK_GRAY);
       graphics.setFont(new Font(Font.DIALOG, Font.PLAIN, 12));
-      list.add(Integer.toString(++repaint_count));
-      list.add(String.format("paintComp %6.3f[s]", timing.seconds()));
+      list.add("repaint count: " + (++repaint_count));
+      list.add("repaint time : " + SI.MILLISECONDS.unitConvert().apply(timing.seconds()).maps(Round.FUNCTION));
       int piy = 0;
       for (String line : list)
         graphics.drawString(line, 2, piy += 15);
