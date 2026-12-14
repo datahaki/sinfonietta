@@ -84,7 +84,7 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
     new LazyMouse(this).attachTo(this);
   }
 
-  Tensor matrix = null;
+  volatile Tensor matrix = null;
 
   @Override
   protected synchronized void paintComponent(Graphics _gin) {
@@ -128,8 +128,7 @@ public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
           if (isNextPageVisible) {
             graphics.drawImage(optional.orElseThrow(), rectangle.x, rectangle.y, rectangle.width, rectangle.height, null);
             graphics.setClip(rectangle.x + _x, rectangle.y, rectangle.width - _x, rectangle.height);
-          } else
-            list.add("skip next page render");
+          }
           graphics.drawImage(pieceSession.getImage(), rectangle.x, rectangle.y, rectangle.width, rectangle.height, null);
           if (pieceSession.getPage() == 0) {
             Graphics2D _g = (Graphics2D) graphics.create();

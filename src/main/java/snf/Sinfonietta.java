@@ -170,7 +170,7 @@ public class Sinfonietta implements LazyMouseListener {
       Lease lease = optional.orElseThrow();
       StaticHelper.setup();
       GLOBAL.lookAndFeels.updateComponentTreeUI();
-      Optional<ConfigParam> config = DialogFieldsEditor.block(null, GLOBAL, "Configuration");
+      Optional<ConfigParam> config = DialogFieldsEditor.block(null, GLOBAL, "Configuration", GLOBAL);
       if (config.isPresent()) {
         LocalStatic.resourceLocator().trySave(GLOBAL);
         GLOBAL.lookAndFeels.updateComponentTreeUI();
