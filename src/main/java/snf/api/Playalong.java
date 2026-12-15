@@ -9,7 +9,7 @@ import java.util.NavigableSet;
 import java.util.TimerTask;
 import java.util.TreeMap;
 
-import ch.alpine.midkit.DrumKit;
+import ch.alpine.bridge.midi.DrumKit;
 import ch.alpine.sonata.ScoreArray;
 import ch.alpine.sonata.Voice;
 import ch.alpine.sonata.enc.ly.PagesParam;

@@ -52,8 +52,6 @@ import snf.par.SynthParam;
 import snf.par.TempoParam;
 import snf.par.TurnParam;
 import snf.stc.TpfLocal;
-import sys.gui.Shape2DCollection;
-import sys.gui.Shape2DObject;
 
 public class SinfoniettaComponent extends JPanel implements LazyMouseListener {
   public record SO_Synth(int index) {

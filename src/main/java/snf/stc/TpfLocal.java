@@ -8,11 +8,11 @@ import javax.sound.midi.MidiDevice;
 import javax.sound.midi.MidiDevice.Info;
 import javax.sound.midi.MidiSystem;
 
-import ch.alpine.midkit.MidiDevices;
-import ch.alpine.midkit.put.DirectMidiPut;
-import ch.alpine.midkit.put.EmptyMidiPut;
-import ch.alpine.midkit.put.MidiPut;
-import ch.alpine.midkit.put.MidiPutPredicate;
+import ch.alpine.bridge.midi.MidiDevices;
+import ch.alpine.bridge.midi.put.DirectMidiPut;
+import ch.alpine.bridge.midi.put.EmptyMidiPut;
+import ch.alpine.bridge.midi.put.MidiPut;
+import ch.alpine.bridge.midi.put.MidiPutPredicate;
 import snf.Sinfonietta;
 
 public enum TpfLocal {
