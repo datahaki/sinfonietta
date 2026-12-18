@@ -7,8 +7,8 @@ import java.util.List;
 import ch.alpine.bridge.lang.FriendlyFormat;
 import ch.alpine.bridge.midi.MidiInstrument;
 import ch.alpine.bridge.ref.ann.ReflectionMarker;
-import ch.alpine.tensor.ext.ArgMin;
-import ch.alpine.tensor.ext.EditDistance;
+import ch.alpine.extern.ArgMin;
+import ch.alpine.extern.EditDistance;
 
 @ReflectionMarker
 public class SynthParam {

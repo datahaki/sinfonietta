@@ -13,10 +13,10 @@ import java.util.Optional;
 import javax.imageio.ImageIO;
 
 import ch.alpine.bridge.io.ResourceLocator;
+import ch.alpine.extern.Cache;
 import ch.alpine.sonata.enc.ScoreIO;
 import ch.alpine.sonata.enc.ly.PagesParam;
 import ch.alpine.sonata.scr.Score;
-import ch.alpine.tensor.ext.Cache;
 import snf.par.PlayalongParam;
 import snf.stc.PagesCollection;
 

@@ -4,7 +4,7 @@ package snf.par;
 import java.util.List;
 
 import ch.alpine.bridge.ref.ann.ReflectionMarker;
-import ch.alpine.tensor.ext.Integers;
+import ch.alpine.extern.Integers;
 import snf.stc.PagesCollection;
 
 @ReflectionMarker

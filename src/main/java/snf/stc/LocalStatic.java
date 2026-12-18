@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import ch.alpine.bridge.io.ResourceLocator;
-import ch.alpine.tensor.ext.HomeDirectory;
+import ch.alpine.extern.HomeDirectory;
 import snf.Sinfonietta;
 
 public enum LocalStatic {
