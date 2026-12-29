@@ -18,7 +18,7 @@ class PagesParamTest {
     pagesParam.measures = Tensors.vector(0, 10, 30);
     // PlayalongParam pagesParam = new PlayalongParam(1);
     pagesParam.pageTurn = Rational.of(1, 1);
-    assertEquals(pagesParam.pageOf(RealScalar.of(-1)), RealScalar.ZERO);
+    assertEquals(pagesParam.pageOf(RealScalar.MINUS_ONE), RealScalar.ZERO);
     assertEquals(pagesParam.pageOf(RealScalar.of(0)), RealScalar.ZERO);
     assertEquals(pagesParam.pageOf(RealScalar.of(3)), RealScalar.ZERO);
     assertEquals(pagesParam.pageOf(RealScalar.of(9)), RealScalar.ZERO);
@@ -37,7 +37,7 @@ class PagesParamTest {
     pagesParam.measures = Tensors.vector(0, 10, 30);
     // PlayalongParam pagesParam = new PlayalongParam(1);
     pagesParam.pageTurn = Rational.of(1, 2);
-    assertEquals(pagesParam.pageOf(RealScalar.of(-1)), RealScalar.ZERO);
+    assertEquals(pagesParam.pageOf(RealScalar.MINUS_ONE), RealScalar.ZERO);
     assertEquals(pagesParam.pageOf(RealScalar.of(0)), RealScalar.ZERO);
     assertEquals(pagesParam.pageOf(RealScalar.of(3)), RealScalar.ZERO);
     assertEquals(pagesParam.pageOf(RealScalar.of(9)), RealScalar.ZERO);
